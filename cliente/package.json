@@ -1,0 +1,23 @@
+{
+  "name": "telinha",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "emuladores": "firebase emulators:start --only auth,firestore --project demo-telinha",
+    "apk": "vite build && cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor-firebase/authentication": "8.7.0",
+    "@capacitor/android": "8.3.8",
+    "@capacitor/core": "8.3.8",
+    "firebase": "12.19.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.3.8",
+    "firebase-tools": "15.38.1",
+    "vite": "8.4.1"
+  }
+}

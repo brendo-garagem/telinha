@@ -1,0 +1,9 @@
+{
+  "appId": "app.telinha",
+  "appName": "Telinha",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "FirebaseAuthentication": { "skipNativeAuth": true, "providers": ["google.com"] }
+  }
+}

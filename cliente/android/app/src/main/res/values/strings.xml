@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Telinha</string>
+    <string name="title_activity_main">Telinha</string>
+    <string name="package_name">app.telinha</string>
+    <string name="custom_url_scheme">app.telinha</string>
+</resources>

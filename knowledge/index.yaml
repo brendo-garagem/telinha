@@ -1,0 +1,8 @@
+- id: perfil-audio
+  title: Perfil separado e áudio do YouTube Kids
+  status: decision-ready
+  confidence: high
+  created_at: 2026-09-25
+  last_verified: 2026-09-25
+  target_skills: []
+  canonical: knowledge/perfil-audio/research.md

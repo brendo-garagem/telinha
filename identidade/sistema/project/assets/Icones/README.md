@@ -1,0 +1,1 @@
+Ícones de traço arredondado em grade 24×24, com traço de 2,5px e pontas redondas, na tinta `#1D2B53` (`tinta` do tema claro). Num `<img>` eles não mudam de cor. Para outra cor, cole o SVG direto no HTML e troque `stroke` por `currentColor`.

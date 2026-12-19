@@ -1,0 +1,101 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-19T19:04:17Z"
+ },
+ "title": "Telinha",
+ "namespace": "Telinha",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Logos",
+  "Icones"
+ ],
+ "assetGroups": {
+  "Logos": {
+   "name": "Logos",
+   "tile": "l",
+   "order": [
+    "telinha-icone.svg",
+    "telinha-icone-audio.svg"
+   ],
+   "files": {
+    "telinha-icone.svg": {
+     "name": "telinha-icone.svg",
+     "blob": "f4a74593ea5c627aba9e1abda37f84d1",
+     "size": 1302,
+     "type": "image/svg+xml"
+    },
+    "telinha-icone-audio.svg": {
+     "name": "telinha-icone-audio.svg",
+     "blob": "f62421d6cf7bc955ff0511f524ced869",
+     "size": 1608,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Icones": {
+   "name": "Icones",
+   "tile": "s",
+   "order": [
+    "play.svg",
+    "coracao.svg",
+    "casa.svg",
+    "cadeado.svg",
+    "voltar.svg",
+    "estrela.svg"
+   ],
+   "files": {
+    "play.svg": {
+     "name": "play.svg",
+     "blob": "294df6f9b1d6daa3ee57c3d2146b6a23",
+     "size": 270,
+     "type": "image/svg+xml"
+    },
+    "coracao.svg": {
+     "name": "coracao.svg",
+     "blob": "82cf76b51851f8bbb7101908c60a11f0",
+     "size": 283,
+     "type": "image/svg+xml"
+    },
+    "casa.svg": {
+     "name": "casa.svg",
+     "blob": "69fcab565782900544dda26395292d35",
+     "size": 268,
+     "type": "image/svg+xml"
+    },
+    "cadeado.svg": {
+     "name": "cadeado.svg",
+     "blob": "60f67779c33448eeec472d03fd2c05a6",
+     "size": 282,
+     "type": "image/svg+xml"
+    },
+    "voltar.svg": {
+     "name": "voltar.svg",
+     "blob": "8022cced01d563f99201b26fc5c9a8d8",
+     "size": 213,
+     "type": "image/svg+xml"
+    },
+    "estrela.svg": {
+     "name": "estrela.svg",
+     "blob": "37f8f509333deb876435e9ec4bcf628b",
+     "size": 265,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Brendo",
+  "at": "2026-12-19T19:08:01Z",
+  "via": "Claude Code",
+  "note": "Revisão com referências: alvos maiores, foco de TV, área dos pais sóbria, fim de vídeo sem autoplay"
+ }
+}

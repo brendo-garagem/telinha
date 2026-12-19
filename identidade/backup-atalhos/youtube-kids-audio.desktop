@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=YouTube Kids — Áudio RAD
+Comment=Consultar a saída exclusiva RAD-12416 do YouTube Kids
+Exec=/home/brendo/.local/bin/youtube-kids --choose-audio
+Icon=audio-speakers
+Terminal=false
+Categories=AudioVideo;Audio;

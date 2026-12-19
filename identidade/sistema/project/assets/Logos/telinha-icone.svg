@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6FD6FF"/>
+      <stop offset="1" stop-color="#3A7BFF"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#ceu)"/>
+  <!-- antenas -->
+  <g stroke="#1D2B53" stroke-width="9" stroke-linecap="round">
+    <line x1="112" y1="78" x2="84" y2="40"/>
+    <line x1="144" y1="78" x2="172" y2="40"/>
+  </g>
+  <circle cx="84" cy="38" r="13" fill="#FFD166" stroke="#1D2B53" stroke-width="7"/>
+  <circle cx="172" cy="38" r="13" fill="#FF7AA8" stroke="#1D2B53" stroke-width="7"/>
+  <!-- pés -->
+  <rect x="70" y="196" width="26" height="26" rx="10" fill="#1D2B53"/>
+  <rect x="160" y="196" width="26" height="26" rx="10" fill="#1D2B53"/>
+  <!-- corpo -->
+  <rect x="34" y="74" width="188" height="134" rx="38" fill="#FFF6E5" stroke="#1D2B53" stroke-width="9"/>
+  <!-- tela -->
+  <rect x="56" y="94" width="144" height="94" rx="24" fill="#FFD166" stroke="#1D2B53" stroke-width="7"/>
+  <!-- play -->
+  <path d="M116 117 Q113 115 113 119 L113 163 Q113 167 116 165 L151 144 Q155 141 151 138 Z"
+        fill="#FF5A5F" stroke="#FF5A5F" stroke-width="10" stroke-linejoin="round"/>
+</svg>

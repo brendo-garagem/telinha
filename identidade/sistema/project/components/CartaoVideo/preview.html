@@ -1,0 +1,15 @@
+<!-- @dsCard group="Vídeo" height=350 subtitle="Normal, favorito e continuar assistindo" -->
+<!doctype html><html><head><meta charset="utf-8"><title>Cartão de vídeo</title><style>
+body{margin:0;background:var(--fundo);font-family:var(--font-texto)}
+.a1{background:radial-gradient(circle at 72% 38%,var(--sol) 0 18%,transparent 19%),linear-gradient(var(--superficie-ceu) 0 64%,var(--ceu) 64%)}
+.a2{background:radial-gradient(circle at 30% 60%,var(--coral) 0 16%,transparent 17%),radial-gradient(circle at 62% 46%,var(--rosa) 0 22%,transparent 23%),var(--sol)}
+.a3{background:radial-gradient(ellipse at 50% 110%,var(--ceu) 0 45%,transparent 46%),radial-gradient(circle at 25% 30%,var(--sol) 0 10%,transparent 11%),var(--marinho)}
+.a4{background:linear-gradient(135deg,var(--rosa) 0 40%,transparent 40%),radial-gradient(circle at 70% 60%,var(--ceu) 0 24%,transparent 25%),var(--superficie-ceu)}
+</style>
+<style>.linha{display:flex;flex-wrap:wrap;gap:var(--espaco-4);padding:var(--espaco-6)}</style></head><body>
+<div class="linha">
+<a class="tl-video" href="#" onclick="return false"><div class="tl-video__thumb"><div class="tl-arte a1"></div><span class="tl-video__dur">6:12</span><button class="tl-fav" aria-pressed="false" aria-label="Favorito" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/></svg></button></div><h3 class="tl-video__titulo">Como as abelhas fazem mel</h3><p class="tl-video__canal"><span class="tl-bolinha" style="background:var(--ceu)"></span>Ciência Divertida</p></a>
+<a class="tl-video" href="#" onclick="return false"><div class="tl-video__thumb"><div class="tl-arte a2"></div><span class="tl-video__dur">3:45</span><button class="tl-fav" aria-pressed="true" aria-label="Favorito" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/></svg></button></div><h3 class="tl-video__titulo">Música das cores para dançar</h3><p class="tl-video__canal"><span class="tl-bolinha" style="background:var(--rosa)"></span>Turminha Musical</p></a>
+<a class="tl-video" href="#" onclick="return false"><div class="tl-video__thumb"><div class="tl-arte a3"></div><span class="tl-video__dur">11:03</span><button class="tl-fav" aria-pressed="false" aria-label="Favorito" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/></svg></button><span class="tl-video__progresso"><i style="width:40%"></i></span></div><h3 class="tl-video__titulo">A Lua e as estrelas: dormir no espaço</h3><p class="tl-video__canal"><span class="tl-bolinha" style="background:var(--sol)"></span>Pequenos Astronautas</p></a>
+</div>
+<script></script></body></html>

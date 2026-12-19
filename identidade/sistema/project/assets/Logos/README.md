@@ -1,0 +1,1 @@
+Ícone do app: a TV mascote sobre o céu em degradê. É a única peça com degradê do sistema. A versão com selo de som é do atalho de áudio no PC. São desenhos coloridos e fixos, que não mudam de cor com CSS.

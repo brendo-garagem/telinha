@@ -1,0 +1,94 @@
+/* Telinha — gerado de identidade/sistema/project/tokens.json por tools/gerar_tokens.py. Não editar. */
+:root {
+  --fundo: #f6f9ff;
+  --superficie: #ffffff;
+  --superficie-ceu: #ddebff;
+  --fundo-pais: #eef1f6;
+  --linha: #dce4f5;
+  --linha-forte: #6f7ea6;
+  --tinta: #1d2b53;
+  --tinta-suave: #5a678c;
+  --ceu: #2f6bef;
+  --ceu-sombra: #1f4fc0;
+  --on-ceu: #ffffff;
+  --sol: #ffd166;
+  --sol-sombra: #e0a93a;
+  --on-sol: #1d2b53;
+  --coral: #ff5a5f;
+  --on-coral: #1d2b53;
+  --rosa: #ff7aa8;
+  --marinho: #1d2b53;
+  --on-marinho: #ffffff;
+  --foco: #1d2b53;
+  --sombra-adesivo: 0 4px 0 #dce4f5;
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-6: 24px;
+  --espaco-8: 32px;
+  --espaco-12: 48px;
+  --raio-sm: 12px;
+  --raio-md: 20px;
+  --raio-lg: 32px;
+  --raio-pilula: 999px;
+  --alvo-minimo: 64px;
+  --alvo-grande: 88px;
+  --cartao-largura: 300px;
+  --avatar-canal: 112px;
+  --foco-escala: 1.06;
+  --margem-tv: 5%;
+  --font-display: "Fredoka", "Nunito", system-ui, sans-serif;
+  --font-texto: "Nunito", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme="light"]) {
+  --fundo: #121a33;
+  --superficie: #1c2647;
+  --superficie-ceu: #22356b;
+  --fundo-pais: #161b28;
+  --linha: #2e3a63;
+  --linha-forte: #6b7aa8;
+  --tinta: #f3f6ff;
+  --tinta-suave: #aeb8d6;
+  --ceu: #6fa2ff;
+  --ceu-sombra: #3c6fd6;
+  --on-ceu: #121a33;
+  --sol: #ffd166;
+  --sol-sombra: #c98f1f;
+  --on-sol: #1d2b53;
+  --coral: #ff6b70;
+  --on-coral: #1d2b53;
+  --rosa: #ff8fb6;
+  --marinho: #0b1126;
+  --on-marinho: #f3f6ff;
+  --foco: #ffd166;
+  --sombra-adesivo: 0 4px 0 #0b1126;
+  color-scheme: dark;
+}
+}
+:root[data-theme="dark"] {
+  --fundo: #121a33;
+  --superficie: #1c2647;
+  --superficie-ceu: #22356b;
+  --fundo-pais: #161b28;
+  --linha: #2e3a63;
+  --linha-forte: #6b7aa8;
+  --tinta: #f3f6ff;
+  --tinta-suave: #aeb8d6;
+  --ceu: #6fa2ff;
+  --ceu-sombra: #3c6fd6;
+  --on-ceu: #121a33;
+  --sol: #ffd166;
+  --sol-sombra: #c98f1f;
+  --on-sol: #1d2b53;
+  --coral: #ff6b70;
+  --on-coral: #1d2b53;
+  --rosa: #ff8fb6;
+  --marinho: #0b1126;
+  --on-marinho: #f3f6ff;
+  --foco: #ffd166;
+  --sombra-adesivo: 0 4px 0 #0b1126;
+  color-scheme: dark;
+}

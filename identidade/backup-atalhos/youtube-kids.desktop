@@ -1,0 +1,19 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=YouTube Kids
+Comment=YouTube Kids no Chromium, com perfil próprio e áudio exclusivo no RAD-12416
+Exec=/home/brendo/.local/bin/youtube-kids
+Icon=/snap/chromium/current/chromium.png
+Terminal=false
+Categories=AudioVideo;Video;
+StartupWMClass=YouTubeKids
+Actions=Audio;Extensions;
+
+[Desktop Action Audio]
+Name=Saída fixa: RAD-12416
+Exec=/home/brendo/.local/bin/youtube-kids --choose-audio
+
+[Desktop Action Extensions]
+Name=Instalar extensões / Adblock
+Exec=/home/brendo/.local/bin/youtube-kids --extensions

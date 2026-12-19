@@ -13,8 +13,12 @@ App de vídeos da família (antes chamado "YouTube Kids", renomeado em 2026-12-1
 ## Como funciona (fase 1, 2026-12-19)
 
 - `telinha` sobe o servidor local (`app/servidor.py`, FastAPI em `127.0.0.1:8787`) se ele não estiver no ar e abre `http://127.0.0.1:8787/` na janela de app do Chromium, com o áudio no RAD.
-- Área dos pais: cadeado no canto da tela inicial. Na primeira vez pede para criar um PIN de 4 números. Lá se adicionam canais ou playlists pelo link, bloqueiam-se vídeos e troca-se o PIN. Cinco erros seguidos de PIN travam por 60 s.
-- Catálogo (`app/catalogo.py`): o yt-dlp lê até 200 vídeos de cada canal ao adicionar e os 60 mais recentes a cada 6 h. Sem conta Google e sem API.
+- Perfis: cada criança tem um perfil (nome e cor) com os próprios canais, vídeos avulsos, favoritos e histórico. Com mais de um perfil, a Telinha pergunta "Quem vai assistir?" (a escolha fica salva no aparelho; "Trocar" no topo volta à pergunta).
+- Área dos pais: cadeado no canto da tela inicial. Na primeira vez pede para criar um PIN de 4 números e o primeiro perfil. Só o adulto pesquisa e aprova: pesquisa canais ou vídeos no YouTube (Modo Restrito, sem conta e sem chave de API) e aprova o canal inteiro ou um vídeo avulso para o perfil escolhido; também aceita colar link de canal, playlist ou vídeo. Bloquear um vídeo tira ele de todos os perfis. Cinco erros seguidos de PIN travam por 60 s.
+- A criança não pesquisa nada.
+- Leitura de vídeo avulso: o YouTube pede verificação de robô ao abrir a página de um vídeo, então o servidor usa os dados que a pesquisa já trouxe ou o oEmbed público. Listas de canais e pesquisas continuam pelo yt-dlp.
+- Banco na versão 2 (`PRAGMA user_version`): a migração da fase 1 põe o que existia num perfil "Criança".
+- Catálogo (`app/catalogo.py`): o yt-dlp lê até 200 vídeos de cada canal ao aprovar e os 60 mais recentes a cada 6 h, só dos canais aprovados inteiros por algum perfil. Sem conta Google e sem API.
 - Tela inicial: Canais, Continuar assistindo, Favoritos, Para você (sorteio diário entre não vistos, intercalando canais) e Novidades. O algoritmo de verdade é a fase 2; os sinais (início, progresso, pausa, fim, saída) já são gravados em `eventos`.
 - Player: o player incorporado do YouTube (youtube-nocookie). No fim do vídeo aparece a tela "Acabou! Quer ver outro?" em vez de tocar outro sozinho.
 - Favorito guarda o link e os dados do vídeo.

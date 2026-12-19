@@ -3,6 +3,51 @@
 
 const $app = document.getElementById('app');
 const ICONE = 'icone.svg';
+let perfilAtual = null;
+let totalPerfis = 0;
+const comPerfil = (c) => c + (c.includes('?') ? '&' : '?') + 'p=' + encodeURIComponent(perfilAtual.id);
+
+function lerPerfilSalvo() { try { return Number(localStorage.getItem('telinha_perfil')) || null; } catch (e) { return null; } }
+function salvarPerfil(id) { try { localStorage.setItem('telinha_perfil', String(id)); } catch (e) { /* sem armazenamento: pergunta de novo */ } }
+
+/* Garante um perfil escolhido. Devolve false se mostrou outra tela no lugar. */
+async function garantirPerfil(forcarEscolha = false) {
+  const { perfis } = await api('/perfis');
+  totalPerfis = perfis.length;
+  if (!perfis.length) {
+    perfilAtual = null;
+    $app.innerHTML = cabecalhoSimples() + vazio('Ainda não tem ninguém aqui.', '<p class="tl-portao__aviso">Chame um adulto para criar o seu perfil.</p>');
+    return false;
+  }
+  const salvo = perfis.find((p) => p.id === lerPerfilSalvo());
+  if (!forcarEscolha && (salvo || perfis.length === 1)) {
+    perfilAtual = salvo || perfis[0];
+    return true;
+  }
+  $app.innerHTML = cabecalhoSimples() + `<section class="quem">
+    <h1 class="saudacao">Quem vai assistir?</h1>
+    <div class="quem__lista">${perfis.map((p) => `
+      <button class="tl-canal quem__perfil" data-perfil="${p.id}">
+        <span class="tl-canal__avatar" style="background:var(--${esc(p.cor)})">${esc(p.nome.trim().charAt(0).toUpperCase())}</span>${esc(p.nome)}
+      </button>`).join('')}</div>
+  </section>`;
+  $app.querySelector('.quem__lista').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-perfil]');
+    if (!b) return;
+    perfilAtual = perfis.find((p) => p.id === Number(b.dataset.perfil));
+    salvarPerfil(perfilAtual.id);
+    if (location.hash === '#/' || location.hash === '') rotear(); else location.hash = '#/';
+  });
+  $app.querySelector('.quem__perfil')?.focus();
+  return false;
+}
+
+function cabecalhoSimples() {
+  return `<header class="topo">
+    <div class="topo__marca"><img src="${ICONE}" alt=""></div>
+    <div class="topo__acoes"><a class="tl-btn tl-btn--contorno tl-btn--icone cadeado" href="#/pais" aria-label="Área dos pais">${SVG.cadeado}</a></div>
+  </header>`;
+}
 
 const SVG = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>',
@@ -116,7 +161,7 @@ document.addEventListener('click', async (ev) => {
       const rot = b.querySelector('.rotulo-fav');
       if (rot) rot.textContent = ligar ? 'Favorito' : 'Guardar';
     });
-    try { await api(`/favoritos/${encodeURIComponent(id)}`, { method: ligar ? 'PUT' : 'DELETE' }); } catch (e) { /* a próxima carga mostra o estado real */ }
+    try { await api(comPerfil(`/favoritos/${encodeURIComponent(id)}`), { method: ligar ? 'PUT' : 'DELETE' }); } catch (e) { /* a próxima carga mostra o estado real */ }
     return;
   }
   if (ev.target.closest('[data-acao="voltar"]')) {
@@ -128,13 +173,15 @@ document.addEventListener('click', async (ev) => {
 /* ---------- telas da criança ---------- */
 
 async function telaInicio() {
-  const d = await api('/inicio');
+  const d = await api(comPerfil('/inicio'));
+  const trocar = totalPerfis > 1
+    ? `<a class="tl-btn tl-btn--contorno" href="#/perfis" aria-label="Trocar de perfil"><span class="mini-avatar" style="background:var(--${esc(d.perfil.cor)})">${esc(d.perfil.nome.trim().charAt(0).toUpperCase())}</span>Trocar</a>` : '';
   const topo = `<header class="topo">
-    <div class="topo__marca"><img src="${ICONE}" alt=""><h1 class="saudacao">Oi! O que vamos ver?</h1></div>
-    <div class="topo__acoes"><a class="tl-btn tl-btn--contorno tl-btn--icone cadeado" href="#/pais" aria-label="Área dos pais">${SVG.cadeado}</a></div>
+    <div class="topo__marca"><img src="${ICONE}" alt=""><h1 class="saudacao">Oi, ${esc(d.perfil.nome)}! O que vamos ver?</h1></div>
+    <div class="topo__acoes">${trocar}<a class="tl-btn tl-btn--contorno tl-btn--icone cadeado" href="#/pais" aria-label="Área dos pais">${SVG.cadeado}</a></div>
   </header>`;
   if (!d.canais.length) {
-    $app.innerHTML = topo + vazio('Ainda não tem vídeos aqui.', '<p class="tl-portao__aviso">Chame um adulto para escolher os canais.</p>');
+    $app.innerHTML = topo + vazio('Ainda não tem vídeos aqui.', '<p class="tl-portao__aviso">Chame um adulto para escolher os vídeos.</p>');
     return;
   }
   $app.innerHTML = topo + `<div class="fileiras">
@@ -147,7 +194,7 @@ async function telaInicio() {
 }
 
 async function telaCanal(id) {
-  const d = await api(`/canal/${encodeURIComponent(id)}`);
+  const d = await api(comPerfil(`/canal/${encodeURIComponent(id)}`));
   $app.innerHTML = topoNavegacao() + `
     <div class="cabeca-canal">${avatar(d.canal, 'tl-canal__avatar')}<h1>${esc(d.canal.nome)}</h1></div>
     ${d.videos.length ? `<div class="grade">${d.videos.map(cartao).join('')}</div>` : vazio('Esse canal ainda não tem vídeos.')}`;
@@ -175,7 +222,7 @@ function carregarApiYouTube() {
 function enviar(evento) {
   if (!player || !atual || typeof player.getCurrentTime !== 'function') return;
   const corpo = { posicao: player.getCurrentTime() || 0, duracao: player.getDuration() || null, evento };
-  const url = `/api/progresso/${encodeURIComponent(atual)}`;
+  const url = '/api' + comPerfil(`/progresso/${encodeURIComponent(atual)}`);
   if (evento === 'saida' && navigator.sendBeacon) {
     navigator.sendBeacon(url, new Blob([JSON.stringify(corpo)], { type: 'application/json' }));
   } else {
@@ -206,7 +253,7 @@ function telaFim(d) {
 }
 
 async function telaVideo(id) {
-  const d = await api(`/video/${encodeURIComponent(id)}`);
+  const d = await api(comPerfil(`/video/${encodeURIComponent(id)}`));
   const v = d.video;
   $app.innerHTML = topoNavegacao() + `
     <div class="palco"><div id="player"></div><div id="fim" hidden></div></div>
@@ -329,36 +376,90 @@ async function telaPais() {
   painelPais();
 }
 
+const pais$ = { perfil: null, tipo: 'canais', resultados: null, termo: '' };
+
+const numero = (n) => (n >= 1e6 ? `${(n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
+  : n >= 1e3 ? `${(n / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : String(n));
+
 async function painelPais() {
   teclasPortao = null;
-  let d;
-  try { d = await api('/pais/canais'); } catch (err) { if (err.status === 401) return telaPais(); throw err; }
+  let perfis;
+  try { ({ perfis } = await api('/pais/perfis')); } catch (err) { if (err.status === 401) return telaPais(); throw err; }
+  if (!perfis.length) return primeiroPerfil();
+  if (!perfis.some((p) => p.id === pais$.perfil)) pais$.perfil = perfis[0].id;
+  const d = await api(`/pais/perfis/${pais$.perfil}/aprovados`);
+  const nome = esc(d.perfil.nome);
+
   $app.innerHTML = `<div class="pais">
     <header class="pais__topo">
-      <div><p class="rotulo">Área dos pais</p><h1>Canais aprovados</h1></div>
+      <div><p class="rotulo">Área dos pais</p><h1>O que cada criança vê</h1></div>
       <a class="tl-btn tl-btn--contorno" href="#/">${SVG.casa} Voltar para a Telinha</a>
       <button class="tl-btn tl-btn--contorno" data-acao="sair">${SVG.cadeado} Sair</button>
     </header>
 
+    <nav class="abas" aria-label="Perfis">
+      ${perfis.map((p) => `<button class="aba" data-aba="${p.id}" aria-pressed="${p.id === pais$.perfil}">
+        <span class="mini-avatar" style="background:var(--${esc(p.cor)})">${esc(p.nome.trim().charAt(0).toUpperCase())}</span>${esc(p.nome)}</button>`).join('')}
+      <button class="aba" data-acao="novo-perfil">${SVG.mais} Novo perfil</button>
+    </nav>
+
     <section class="painel">
-      <h2>Adicionar canal</h2>
-      <form class="campo-linha" id="form-canal">
-        <input class="campo" id="link-canal" name="link" type="url" inputmode="url" autocomplete="off" required
-          placeholder="https://www.youtube.com/@nomedocanal" aria-label="Link do canal ou da playlist">
-        <button class="tl-btn tl-btn--ceu" type="submit">${SVG.mais} Adicionar</button>
+      <h2>Pesquisar no YouTube para ${nome}</h2>
+      <form class="campo-linha" id="form-pesquisa" role="search">
+        <input class="campo" id="termo" type="search" minlength="2" maxlength="80" required autocomplete="off"
+          placeholder="Ex.: Galinha Pintadinha, Mundo Bita, dinossauros" aria-label="O que pesquisar" value="${esc(pais$.termo)}">
+        <div class="segmento" role="group" aria-label="Tipo de pesquisa">
+          <button type="button" data-tipo="canais" aria-pressed="${pais$.tipo === 'canais'}">Canais</button>
+          <button type="button" data-tipo="videos" aria-pressed="${pais$.tipo === 'videos'}">Vídeos</button>
+        </div>
+        <button class="tl-btn tl-btn--ceu" type="submit">Pesquisar</button>
       </form>
-      <p class="ajuda">Cole o link de um canal do YouTube (ou de uma playlist). Só os vídeos dele vão aparecer para a criança.</p>
-      <p class="aviso" id="status-canal" role="status" hidden></p>
+      <p class="ajuda">A pesquisa usa o Modo Restrito do YouTube. Mesmo assim, só aparece para ${nome} o que você aprovar.</p>
+      <div id="resultados" aria-live="polite"></div>
+
+      <details class="colar">
+        <summary>Ou cole um link de canal, playlist ou vídeo</summary>
+        <form class="campo-linha" id="form-link">
+          <input class="campo" id="link" type="url" inputmode="url" autocomplete="off" required
+            placeholder="https://www.youtube.com/@nomedocanal" aria-label="Link do YouTube">
+          <button class="tl-btn tl-btn--ceu" type="submit">${SVG.mais} Aprovar</button>
+        </form>
+      </details>
+      <p class="aviso" id="status-aprovar" role="status" hidden></p>
     </section>
 
     <section class="painel">
       <div class="campo-linha" style="align-items:center;margin-bottom:var(--espaco-2)">
-        <h2 style="margin:0;flex:1">${d.canais.length} ${d.canais.length === 1 ? 'canal' : 'canais'}</h2>
-        <button class="tl-btn tl-btn--contorno" data-acao="atualizar">${SVG.atualizar} Atualizar todos</button>
+        <h2 style="margin:0;flex:1">Canais de ${nome} · ${d.canais.length}</h2>
+        <button class="tl-btn tl-btn--contorno" data-acao="atualizar">${SVG.atualizar} Atualizar canais</button>
       </div>
       ${d.atualizando ? '<p class="aviso">Atualizando os canais agora. Recarregue em alguns segundos.</p>' : ''}
       ${d.canais.length ? `<ul class="lista-canais">${d.canais.map(linhaCanal).join('')}</ul>`
-        : '<p class="ajuda">Nenhum canal ainda. Adicione o primeiro acima.</p>'}
+        : '<p class="ajuda">Nenhum canal inteiro aprovado. Pesquise acima e toque em Aprovar.</p>'}
+    </section>
+
+    <section class="painel">
+      <h2>Vídeos avulsos de ${nome} · ${d.videos.length}</h2>
+      ${d.videos.length ? `<ul class="lista-videos lista-videos--solta">${d.videos.map((v) => `
+        <li data-video="${esc(v.id)}">
+          <img src="${miniatura(v.id)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+          <span>${esc(v.titulo)}<small>${esc(v.canal)}${v.duracao ? ` · ${duracao(v.duracao)}` : ''}</small></span>
+          <button class="tl-btn tl-btn--contorno" data-acao="tirar-video">Tirar</button>
+        </li>`).join('')}</ul>`
+        : '<p class="ajuda">Nenhum vídeo avulso. Na pesquisa, escolha "Vídeos" para aprovar um vídeo sem liberar o canal todo.</p>'}
+    </section>
+
+    <section class="painel">
+      <h2>Perfil</h2>
+      <form class="campo-linha" id="form-perfil">
+        <input class="campo" id="nome-perfil" maxlength="30" required value="${nome}" aria-label="Nome do perfil">
+        <div class="cores" role="radiogroup" aria-label="Cor do perfil">${['sol', 'rosa', 'coral', 'ceu', 'superficie-ceu'].map((c) => `
+          <label class="cor"><input type="radio" name="cor" value="${c}" ${c === d.perfil.cor ? 'checked' : ''}>
+          <span style="background:var(--${c})" aria-label="${c}"></span></label>`).join('')}</div>
+        <button class="tl-btn tl-btn--contorno" type="submit">Salvar</button>
+        <button class="tl-btn tl-btn--contorno" type="button" data-acao="apagar-perfil">Apagar perfil</button>
+      </form>
+      <p class="aviso" id="status-perfil" role="status" hidden></p>
     </section>
 
     <section class="painel">
@@ -371,7 +472,31 @@ async function painelPais() {
       <p class="aviso" id="status-pin" role="status" hidden></p>
     </section>
   </div>`;
-  ligarPainel();
+  if (pais$.resultados) desenharResultados();
+  ligarPainel(d);
+}
+
+function primeiroPerfil() {
+  $app.innerHTML = `<div class="pais">
+    <header class="pais__topo"><div><p class="rotulo">Área dos pais</p><h1>Crie o primeiro perfil</h1></div></header>
+    <section class="painel">
+      <h2>Quem vai usar a Telinha?</h2>
+      <form class="campo-linha" id="form-novo">
+        <input class="campo" id="nome-novo" maxlength="30" required placeholder="Nome da criança" aria-label="Nome da criança">
+        <button class="tl-btn tl-btn--ceu" type="submit">${SVG.mais} Criar perfil</button>
+      </form>
+      <p class="ajuda">Cada perfil tem os próprios canais, vídeos e favoritos. Dá para criar outros depois.</p>
+      <p class="aviso" id="status-novo" role="status" hidden></p>
+    </section></div>`;
+  document.getElementById('form-novo').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    try {
+      const p = await api('/pais/perfis', { method: 'POST', body: { nome: document.getElementById('nome-novo').value } });
+      pais$.perfil = p.id;
+      painelPais();
+    } catch (err) { const s = document.getElementById('status-novo'); s.textContent = err.message; s.hidden = false; }
+  });
+  document.getElementById('nome-novo').focus();
 }
 
 function linhaCanal(c) {
@@ -382,35 +507,77 @@ function linhaCanal(c) {
       <div class="linha-canal__texto">
         <p class="linha-canal__nome">${esc(c.nome)}</p>
         <p class="linha-canal__meta">${esc(meta)}</p>
-        ${c.erro ? '<p class="linha-canal__erro">A última atualização falhou. Tente "Atualizar todos" mais tarde.</p>' : ''}
+        ${c.erro ? '<p class="linha-canal__erro">A última atualização falhou. Tente "Atualizar canais" mais tarde.</p>' : ''}
       </div>
       <div class="linha-canal__acoes">
         <button class="tl-btn tl-btn--contorno" data-acao="videos" aria-expanded="false">Vídeos</button>
-        <button class="tl-btn tl-btn--contorno" data-acao="remover">Remover</button>
+        <button class="tl-btn tl-btn--contorno" data-acao="remover">Tirar</button>
       </div>
     </div>
     <div class="videos-canal"></div>
   </li>`;
 }
 
-function ligarPainel() {
-  const status = (id, texto) => { const el = document.getElementById(id); el.textContent = texto; el.hidden = !texto; };
+function desenharResultados() {
+  const caixa = document.getElementById('resultados');
+  const r = pais$.resultados;
+  if (!r.itens.length) { caixa.innerHTML = '<p class="ajuda">Nada encontrado. Tente outras palavras.</p>'; return; }
+  const botao = (i) => i.aprovado
+    ? '<button class="tl-btn tl-btn--contorno" disabled>Aprovado</button>'
+    : `<button class="tl-btn tl-btn--ceu" data-aprovar="${esc(i.id)}">${SVG.mais} Aprovar</button>`;
+  if (r.tipo === 'canais') {
+    caixa.innerHTML = `<ul class="lista-canais resultados">${r.itens.map((i) => `<li><div class="linha-canal">
+      <span class="linha-canal__avatar" style="background:var(--superficie-ceu)">${i.avatar ? `<img src="${esc(i.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : esc(i.nome.charAt(0))}</span>
+      <div class="linha-canal__texto"><p class="linha-canal__nome">${esc(i.nome)}</p>
+        <p class="linha-canal__meta">${i.inscritos ? `${numero(i.inscritos)} inscritos` : 'Inscritos não informados'}${i.descricao ? ` · ${esc(i.descricao)}` : ''}</p></div>
+      <div class="linha-canal__acoes">
+        <a class="tl-btn tl-btn--contorno" href="https://www.youtube.com/channel/${encodeURIComponent(i.id)}" target="_blank" rel="noopener">Ver no YouTube</a>
+        ${botao(i)}</div></div></li>`).join('')}</ul>`;
+  } else {
+    caixa.innerHTML = `<ul class="grade-resultados">${r.itens.map((i) => `<li>
+      <a href="https://www.youtube.com/watch?v=${encodeURIComponent(i.id)}" target="_blank" rel="noopener" class="res-thumb">
+        <img src="${miniatura(i.id)}" alt="" loading="lazy" referrerpolicy="no-referrer">${i.duracao ? `<span class="tl-video__dur">${duracao(i.duracao)}</span>` : ''}</a>
+      <p class="res-titulo">${esc(i.titulo)}</p><p class="linha-canal__meta">${esc(i.canal || '')}</p>
+      ${botao(i)}</li>`).join('')}</ul>`;
+  }
+}
 
-  document.getElementById('form-canal').addEventListener('submit', async (ev) => {
+function ligarPainel(d) {
+  const status = (id, texto) => { const el = document.getElementById(id); el.textContent = texto; el.hidden = !texto; };
+  const raiz = $app.querySelector('.pais');
+
+  document.getElementById('form-pesquisa').addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const campo = document.getElementById('link-canal');
+    pais$.termo = document.getElementById('termo').value.trim();
+    const caixa = document.getElementById('resultados');
+    caixa.innerHTML = '<p class="aviso">Pesquisando no YouTube…</p>';
+    try {
+      const r = await api(`/pais/pesquisa?${new URLSearchParams({ q: pais$.termo, tipo: pais$.tipo, perfil: pais$.perfil })}`);
+      pais$.resultados = { tipo: pais$.tipo, itens: r.itens };
+      desenharResultados();
+    } catch (err) { caixa.innerHTML = `<p class="aviso">${esc(err.message)}</p>`; }
+  });
+
+  document.getElementById('form-link').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
     const botao = ev.target.querySelector('button');
     botao.disabled = true;
-    status('status-canal', 'Lendo o canal. Isso leva alguns segundos…');
+    status('status-aprovar', 'Lendo o link. Isso leva alguns segundos…');
     try {
-      const r = await api('/pais/canais', { method: 'POST', body: { link: campo.value } });
-      campo.value = '';
+      const r = await api(`/pais/perfis/${pais$.perfil}/canais`, { method: 'POST', body: { link: document.getElementById('link').value } });
       await painelPais();
-      status('status-canal', `${r.nome} foi adicionado com ${r.videos} vídeos.`);
-    } catch (err) {
-      status('status-canal', err.message);
-      botao.disabled = false;
-    }
+      status('status-aprovar', r.tipo === 'video' ? `Vídeo aprovado: ${r.titulo}.` : `${r.nome} aprovado, com ${r.videos} vídeos.`);
+    } catch (err) { status('status-aprovar', err.message); botao.disabled = false; }
+  });
+
+  document.getElementById('form-perfil').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const cor = ev.target.querySelector('input[name="cor"]:checked')?.value;
+    try {
+      await api(`/pais/perfis/${pais$.perfil}`, { method: 'PATCH', body: { nome: document.getElementById('nome-perfil').value, cor } });
+      await painelPais();
+      status('status-perfil', 'Perfil salvo.');
+    } catch (err) { status('status-perfil', err.message); }
   });
 
   document.getElementById('form-pin').addEventListener('submit', async (ev) => {
@@ -422,32 +589,75 @@ function ligarPainel() {
     } catch (err) { status('status-pin', err.message); }
   });
 
-  $app.querySelector('.pais').addEventListener('click', async (ev) => {
+  raiz.addEventListener('click', async (ev) => {
+    const aba = ev.target.closest('[data-aba]');
+    if (aba) { pais$.perfil = Number(aba.dataset.aba); pais$.resultados = null; return painelPais(); }
+    const tipo = ev.target.closest('[data-tipo]');
+    if (tipo) {
+      pais$.tipo = tipo.dataset.tipo;
+      raiz.querySelectorAll('[data-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b === tipo)));
+      if (document.getElementById('termo').value.trim().length >= 2) document.getElementById('form-pesquisa').requestSubmit();
+      return;
+    }
+    const aprovar = ev.target.closest('[data-aprovar]');
+    if (aprovar) {
+      const id = aprovar.dataset.aprovar;
+      aprovar.disabled = true;
+      aprovar.textContent = 'Aprovando…';
+      try {
+        if (pais$.resultados.tipo === 'canais') await api(`/pais/perfis/${pais$.perfil}/canais`, { method: 'POST', body: { canal_id: id } });
+        else await api(`/pais/perfis/${pais$.perfil}/videos`, { method: 'POST', body: { video_id: id } });
+        pais$.resultados.itens.forEach((i) => { if (i.id === id) i.aprovado = true; });
+        await painelPais();
+        document.getElementById('resultados')?.scrollIntoView({ block: 'start' });
+      } catch (err) { aprovar.disabled = false; aprovar.textContent = 'Aprovar'; status('status-aprovar', err.message); }
+      return;
+    }
     const b = ev.target.closest('button[data-acao]');
     if (!b) return;
     const li = b.closest('[data-canal]');
     const acao = b.dataset.acao;
     if (acao === 'sair') { await api('/pais/sair', { method: 'POST' }); location.hash = '#/'; }
+    if (acao === 'novo-perfil') {
+      b.outerHTML = `<form class="aba aba--form" id="form-aba"><input class="campo" id="nome-aba" maxlength="30" required placeholder="Nome" aria-label="Nome do novo perfil">
+        <button class="tl-btn tl-btn--ceu" type="submit">Criar</button></form>`;
+      const f = document.getElementById('form-aba');
+      document.getElementById('nome-aba').focus();
+      f.addEventListener('submit', async (e2) => {
+        e2.preventDefault();
+        try { const p = await api('/pais/perfis', { method: 'POST', body: { nome: document.getElementById('nome-aba').value } }); pais$.perfil = p.id; painelPais(); }
+        catch (err) { status('status-perfil', err.message); }
+      });
+    }
+    if (acao === 'apagar-perfil') {
+      b.outerHTML = `<span class="confirmar">Apagar ${esc(d.perfil.nome)}, com aprovações, favoritos e histórico?
+        <button class="tl-btn tl-btn--ceu" type="button" data-acao="apagar-sim">Apagar</button>
+        <button class="tl-btn tl-btn--contorno" type="button" data-acao="cancelar">Cancelar</button></span>`;
+    }
+    if (acao === 'apagar-sim') { await api(`/pais/perfis/${pais$.perfil}`, { method: 'DELETE' }); pais$.perfil = null; painelPais(); }
+    if (acao === 'cancelar' || acao === 'remover-nao') painelPais();
     if (acao === 'atualizar') {
       b.disabled = true;
       await api('/pais/atualizar', { method: 'POST' });
       b.insertAdjacentHTML('afterend', '<span class="ajuda" style="margin:0">Atualizando em segundo plano.</span>');
     }
+    if (acao === 'tirar-video') {
+      await api(`/pais/perfis/${pais$.perfil}/videos/${encodeURIComponent(b.closest('[data-video]').dataset.video)}`, { method: 'DELETE' });
+      painelPais();
+    }
     if (acao === 'remover') {
-      const acoes = b.parentElement;
-      acoes.innerHTML = `<span class="confirmar">Remover este canal e os vídeos dele?
-        <button class="tl-btn tl-btn--ceu" data-acao="remover-sim">Remover</button>
+      b.parentElement.innerHTML = `<span class="confirmar">Tirar este canal de ${esc(d.perfil.nome)}?
+        <button class="tl-btn tl-btn--ceu" data-acao="remover-sim">Tirar</button>
         <button class="tl-btn tl-btn--contorno" data-acao="remover-nao">Cancelar</button></span>`;
     }
-    if (acao === 'remover-sim') { await api(`/pais/canais/${encodeURIComponent(li.dataset.canal)}`, { method: 'DELETE' }); painelPais(); }
-    if (acao === 'remover-nao') painelPais();
+    if (acao === 'remover-sim') { await api(`/pais/perfis/${pais$.perfil}/canais/${encodeURIComponent(li.dataset.canal)}`, { method: 'DELETE' }); painelPais(); }
     if (acao === 'videos') {
       const caixa = li.querySelector('.videos-canal');
       const aberto = b.getAttribute('aria-expanded') === 'true';
       b.setAttribute('aria-expanded', String(!aberto));
       if (aberto) { caixa.innerHTML = ''; return; }
       const r = await api(`/pais/canais/${encodeURIComponent(li.dataset.canal)}/videos`);
-      caixa.innerHTML = `<ul class="lista-videos">${r.videos.map((v) => `
+      caixa.innerHTML = `<p class="ajuda">Bloquear tira o vídeo de todos os perfis.</p><ul class="lista-videos">${r.videos.map((v) => `
         <li class="${v.bloqueado ? 'bloqueado' : ''}">
           <img src="${miniatura(v.id)}" alt="" loading="lazy" referrerpolicy="no-referrer">
           <span>${esc(v.titulo)}${v.duracao ? ` · ${duracao(v.duracao)}` : ''}</span>
@@ -456,7 +666,7 @@ function ligarPainel() {
     }
   });
 
-  $app.querySelector('.pais').addEventListener('change', async (ev) => {
+  raiz.addEventListener('change', async (ev) => {
     const caixa = ev.target.closest('[data-bloquear]');
     if (!caixa) return;
     caixa.closest('li').classList.toggle('bloqueado', caixa.checked);
@@ -475,9 +685,11 @@ async function rotear() {
   const h = location.hash.replace(/^#/, '') || '/';
   const partes = h.split('/').filter(Boolean);
   try {
-    if (partes[0] === 'v' && partes[1]) await telaVideo(decodeURIComponent(partes[1]));
+    if (partes[0] === 'pais') await telaPais();
+    else if (partes[0] === 'perfis') await garantirPerfil(true);
+    else if (!(await garantirPerfil())) { /* mostrou a escolha de perfil ou o aviso */ }
+    else if (partes[0] === 'v' && partes[1]) await telaVideo(decodeURIComponent(partes[1]));
     else if (partes[0] === 'canal' && partes[1]) await telaCanal(decodeURIComponent(partes[1]));
-    else if (partes[0] === 'pais') await telaPais();
     else await telaInicio();
   } catch (err) {
     $app.innerHTML = topoNavegacao() + vazio(esc(err.message || 'Não consegui abrir essa tela.'));
